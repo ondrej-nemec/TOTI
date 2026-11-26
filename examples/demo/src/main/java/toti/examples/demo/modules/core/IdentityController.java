@@ -136,8 +136,8 @@ public class IdentityController {
 			//.addHeader("content-type", "text/html")
 			.getText(
 				"Cookie: " + request.getHeaders().getCookieValue(DefaultSessionManager.SESSION_COOKIE_NAME)
-				+ "\n" +
-				"Header: " + request.getHeaders().getHeader(DefaultSessionManager.SESSION_HEADER_NAME)
+				//+ "\n" +
+				//"Header: " + request.getHeaders().getHeader(DefaultSessionManager.SESSION_HEADER_NAME)
 				+ "\n" +
 				"CSRF: " + identity.getCsrfToken() + " " + identity.isCsrfTokenVerified()
 			);
