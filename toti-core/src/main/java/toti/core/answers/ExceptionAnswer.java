@@ -140,30 +140,6 @@ public class ExceptionAnswer {
 				p.addCard(e->e.addText(errorStackTrace.toString()));
 			})
 			.addH2("Request info");
-				// TODO
-/*
-<div class="block">
-					<table>
-						<tr>
-							<th>IP</th>
-							<td>${identity.getIP()}</td>
-						</tr>
-						<tr>
-							<th>Locale</th>
-							<td>${identity.getLocale()}</td>
-						</tr>
-					<t:if cond="${identity.isPresent()}" >
-						<tr>
-							<th>Login method</th>
-							<td>${identity.getLoginMode()}</td>
-						</tr>
-						<tr>
-							<th>User Id</th>
-							<td>${identity.getUser().getId()}</td>
-						</tr>
-					</t:if>
-					</table>
-				</div> */
 			if (mappedAction != null) {
 				b.addSection("Mapping", 3, true, m->{
 					m.addParagraph(mp->mp.addText(String.format(
@@ -177,7 +153,36 @@ public class ExceptionAnswer {
 				});
 			}
 			b.addSection("Identity", 3, true, m->{
-				m.addParagraph(mp->mp.addText("TODO"));
+				m.addParagraph(mp->{
+					mp.addText(String.format(
+						"<strong>Is anonymous</strong> %s<br>"
+						+ "<strong>Is user present</strong> %s<br>",
+						identity.isAnonymous(),
+						identity.isUserPresent()
+					));
+
+					mp.addText("<h4>SessionSpace</h4>");
+					if (identity.getSessionSpace().isEmpty()) {
+						mp.addText("<i>empty</i>");
+					}
+					identity.getSessionSpace().forEach((name, space)->{
+						mp.addText(String.format(
+							"<strong>%s</strong> %s<br>",
+							name, space
+						));
+					});
+
+					mp.addText("<h4>Scope</h4>");
+					if (identity._getScopes().isEmpty()) {
+						mp.addText("<i>empty</i>");
+					}
+					identity._getScopes().forEach((name, space)->{
+						mp.addText(String.format(
+							"<strong>%s</strong> %s<br>",
+							name, space
+						));
+					});
+				});
 			});
 		}).create();
 	}
