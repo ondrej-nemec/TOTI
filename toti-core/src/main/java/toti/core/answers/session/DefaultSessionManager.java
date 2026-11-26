@@ -105,7 +105,7 @@ public class DefaultSessionManager implements SessionManager {
 	}
 
 	public final static String SESSION_COOKIE_NAME = "SessionID";
-	public final static String SESSION_HEADER_NAME = "Authorization";
+	//public final static String SESSION_HEADER_NAME = "Authorization";
 	public final static String CSRF_TOKEN_NAME = "_csrf_token";
 
 	private final Map<String, Session> spaces;
@@ -189,9 +189,9 @@ public class DefaultSessionManager implements SessionManager {
 		}
 		Session session = null;
 		Optional<String> token;
-		if ((token = getHeaderToken(requestHeaders)).isPresent()) {
+		/*if ((token = getHeaderToken(requestHeaders)).isPresent()) {
 			session = check(token.get(), now);
-		} else if ((token = getCookieToken(requestHeaders)).isPresent()) {
+		} else*/ if ((token = getCookieToken(requestHeaders)).isPresent()) {
 			session = check(token.get(), now);
 		}
 		if (session == null) {
@@ -245,7 +245,7 @@ public class DefaultSessionManager implements SessionManager {
 		}
 	}
 
-	private Optional<String> getHeaderToken(Headers requestHeaders) {
+	/*private Optional<String> getHeaderToken(Headers requestHeaders) {
 		if (requestHeaders.containsHeader(SESSION_HEADER_NAME)) {
 			String[] vals = requestHeaders.getHeader(SESSION_HEADER_NAME).toString().split(" ", 2);
 			if (vals.length == 2) {
@@ -253,7 +253,7 @@ public class DefaultSessionManager implements SessionManager {
 			}
 		}
 		return Optional.empty();
-	}
+	}*/
 
 	private Optional<String> getCookieToken(Headers requestHeaders) {
 		return requestHeaders.getCookieValue(SESSION_COOKIE_NAME);
