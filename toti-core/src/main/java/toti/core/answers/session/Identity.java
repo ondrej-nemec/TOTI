@@ -101,6 +101,10 @@ public class Identity {
 		return scope.getDictionaryValue(clazz.getCanonicalName()).getValue(clazz);
 	}
 
+	public MapDictionary<String> _getScopes() {
+		return scope;
+	}
+
 	public <T> void setScope(T t) {
 		scope.put(t.getClass().getCanonicalName(), t);
 	}
