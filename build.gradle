@@ -10,7 +10,7 @@ ext {
 	libraryGroup = 'com.github.toti.lib'
 	extensionGroup = 'com.github.toti.extension'
 	publishPath = '/home/coder/project/publish'
-	projectVersion = '1.0.0-alpha3'
+	projectVersion = '1.0.0-alpha4'
 }
 
 group = project.projectGroup
