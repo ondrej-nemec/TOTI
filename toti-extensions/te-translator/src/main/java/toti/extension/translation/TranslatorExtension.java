@@ -35,7 +35,7 @@ public class TranslatorExtension implements Extension {
 	//	this.logger = logger;
 		this.paths = new HashSet<>();
 		this.defaultLanguage = defaultLanguage == null ? "" : defaultLanguage;
-		this.translator = new Translator(defNamespace == null ? "messages" : defNamespace, this.defaultLanguage, paths);
+		this.translator = new Translator(defNamespace == null ? "messages" : defNamespace, this.defaultLanguage, paths, logger);
 	}
 	
 	@Override

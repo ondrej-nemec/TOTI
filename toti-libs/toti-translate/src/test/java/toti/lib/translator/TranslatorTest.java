@@ -7,12 +7,15 @@ import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.apache.logging.log4j.Logger;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -28,7 +31,7 @@ public class TranslatorTest {
 		Set<String> folders = new HashSet<>();
 		folders.add("translator");
 
-		Translator t = new Translator(folders);
+		Translator t = new Translator(folders, mock(Logger.class));
 		assertEquals(expected, t.getDataset(namespace, lang));
 	}
 
@@ -52,7 +55,7 @@ public class TranslatorTest {
 		Set<String> folder = new HashSet<>();
 		folder.add("translator");
 
-		Translator t = new Translator("messages", lang, folder);
+		Translator t = new Translator("messages", lang, folder, mock(Logger.class));
 		assertEquals(expected, t.translate(key));
 	}
 
@@ -75,7 +78,7 @@ public class TranslatorTest {
 	public void testTranslate_Key(String key, String expected) {
 		Map<Object, Object> dataset = new HashMap<>();
 		dataset.put("key1", "value");
-		Translator t = new Translator(null);
+		Translator t = new Translator(null, mock(Logger.class));
 		assertEquals(expected, t.translate("namespace", "lang", key, new HashMap<>(), dataset));
 	}
 
@@ -91,7 +94,7 @@ public class TranslatorTest {
 		Map<Object, Object> vals = new HashMap<>();
 		vals.put("a.b.c", 123);
 
-		Translator t = spy(new Translator(null));
+		Translator t = spy(new Translator(null, mock(Logger.class)));
 		doReturn(vals).when(t).getDataset(anyString(), anyString());
 
 		assertEquals("123", t.translate("common", "lang", "a.b.c", new HashMap<>()));
@@ -111,7 +114,7 @@ public class TranslatorTest {
 	@ParameterizedTest
 	@MethodSource("dataTranslate_SelectNamespace")
 	public void testTranslate_SelectNamespace(String key, String expectedNamespace, String expectedKey) {
-		Translator t = spy(new Translator("messages", null, null));
+		Translator t = spy(new Translator("messages", null, null, mock(Logger.class)));
 		doReturn("").when(t).translate(anyString(), anyString(), anyString(), any());
 
 		t.translate("lang", key, new HashMap<>());
@@ -131,7 +134,7 @@ public class TranslatorTest {
 	@ParameterizedTest
 	@MethodSource("dataReplaceVariables")
 	public void testReplaceVariables(String key, Map<String, Object> variables, String expected) {
-		Translator t = new Translator(null);
+		Translator t = new Translator(null, mock(Logger.class));
 		assertEquals(expected, t.replaceVariables(key, variables));
 	}
 

@@ -5,6 +5,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
+import org.apache.logging.log4j.Logger;
+
 public class Translator {
 /*
 upravit klic na: 		namespace:klic.klic....
@@ -16,28 +18,30 @@ pridat default namespace: messages/konfigurovatelny -- lepsi pro moduly
 	private final String selectedLang;
 	private final Map<String, Map<Object, Object>> cache;
 	private final Set<String> folders;
+	private final Logger logger;
 
-	public Translator(Set<String> folders) {
-		this("messages", "", folders);
+	public Translator(Set<String> folders, Logger logger) {
+		this("messages", "", folders, logger);
 	}
 
-	public Translator(String defNamespace, String selectedlang, Set<String> folders) {
-		this(defNamespace, selectedlang, folders, new HashMap<>());
+	public Translator(String defNamespace, String selectedlang, Set<String> folders, Logger logger) {
+		this(defNamespace, selectedlang, folders, new HashMap<>(), logger);
 	}
 
-	private Translator(String defNamespace, String selectedlang, Set<String> folders, Map<String, Map<Object, Object>> cache) {
+	private Translator(String defNamespace, String selectedlang, Set<String> folders, Map<String, Map<Object, Object>> cache, Logger logger) {
 		this.defNamespace = defNamespace;
 		this.selectedLang = selectedlang;
 		this.folders = folders;
 		this.cache = cache;
+		this.logger = logger;
 	}
 
 	public Translator withNamespace(String defNamespace) {
-		return new Translator(defNamespace, selectedLang, folders, cache);
+		return new Translator(defNamespace, selectedLang, folders, cache, logger);
 	}
 
 	public Translator withLang(String selectedLang) {
-		return new Translator(defNamespace, selectedLang, folders, cache);
+		return new Translator(defNamespace, selectedLang, folders, cache, logger);
 	}
 
 	public String translate(String key) {
@@ -89,6 +93,7 @@ pridat default namespace: messages/konfigurovatelny -- lepsi pro moduly
 		for (MessagesFile loader : Arrays.asList(new PropertiesMessagesFile(), new XmlMessagesFile())) {
 			String fileFormat = getFileFormat(namespace, lang, loader.getExtension());
 			String dirFormat = getDirFormat(namespace, lang, loader.getExtension());
+			logger.info("Loading translations. Namespace=" + namespace + ", Lang=" + lang + ", FileFormat=" + fileFormat + ", DirFormat=" + dirFormat);
 			for (String folder : folders) {
 				result.putAll(load(loader, folder, fileFormat));
 				result.putAll(load(loader, folder, dirFormat));
@@ -100,8 +105,8 @@ pridat default namespace: messages/konfigurovatelny -- lepsi pro moduly
 	private Map<Object, Object> load(MessagesFile loader, String folder, String format) {
 		try {
 			return loader.getMessages(folder + "/" + format);
-		} catch (Exception ex) {
-			// TODO need logging
+		} catch (Exception e) {
+			logger.error("Cannot load translation file. Loader=" + loader.getClass() + ", Folder=" + folder + ", Format=" + format, e);
 			return new HashMap<>();
 		}
 	}
