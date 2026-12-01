@@ -88,7 +88,7 @@ pridat default namespace: messages/konfigurovatelny -- lepsi pro moduly
 		if (cache.containsKey(id)) {
 			return cache.get(id);
 		} else {
-			Map<Object, Object> dataset = getDataset(namespace, lang);
+			Map<Object, Object> dataset = _getDataset(namespace, lang);
 			cache.put(id, dataset);
 			return dataset;
 		}
