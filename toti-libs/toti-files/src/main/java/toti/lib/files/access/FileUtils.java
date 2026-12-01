@@ -34,9 +34,21 @@ public class FileUtils {
 	 * @throws IOException
 	 */
 	public static InputStream createInputStream(String path) throws IOException {
+		return createInputStream(path, null);
+	}
+
+	public static InputStream createInputStream(String path, Class<?> clazz) throws IOException {
 		path = path.replace("\\", "/");
 		if (path.startsWith("/")) {
 			path = path.substring(1);
+		}
+		if (clazz != null) {
+			try {
+				InputStream is = clazz.getResourceAsStream("/" + path);
+				if (is != null) {
+					return is;
+				}
+			} catch (Exception e) { /* ignored */ }
 		}
 		try {
 			InputStream is = Thread.currentThread().getContextClassLoader().getResourceAsStream(path);
