@@ -1,5 +1,6 @@
 package toti.lib.translator;
 
+import java.io.FileNotFoundException;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
@@ -63,13 +64,7 @@ pridat default namespace: messages/konfigurovatelny -- lepsi pro moduly
 	}
 
 	public String translate(String namespace, String lang, String key, Map<String, Object> variables) {
-		String id = namespace + "_" + key;
-		Map<Object, Object> dataset = cache.get(id);
-		if (dataset == null) {
-			dataset = getDataset(namespace, lang);
-			cache.put(id, dataset);
-		}
-		return translate(namespace, lang, key, variables, dataset);
+		return translate(namespace, lang, key, variables, getDataset(namespace, lang));
 	}
 
 	protected  String translate(String namespace, String lang, String key, Map<String, Object> variables, Map<Object, Object> dataset) {
@@ -88,7 +83,18 @@ pridat default namespace: messages/konfigurovatelny -- lepsi pro moduly
 		return value;
 	}
 
-	protected Map<Object, Object> getDataset(String namespace, String lang) {
+	private synchronized Map<Object, Object> getDataset(String namespace, String lang) {
+		String id = namespace + "_" + lang;
+		if (cache.containsKey(id)) {
+			return cache.get(id);
+		} else {
+			Map<Object, Object> dataset = getDataset(namespace, lang);
+			cache.put(id, dataset);
+			return dataset;
+		}
+	}
+
+	protected Map<Object, Object> _getDataset(String namespace, String lang) {
 		Map<Object, Object> result = new HashMap<>();
 		for (MessagesFile loader : Arrays.asList(new PropertiesMessagesFile(), new XmlMessagesFile())) {
 			String fileFormat = getFileFormat(namespace, lang, loader.getExtension());
@@ -105,6 +111,9 @@ pridat default namespace: messages/konfigurovatelny -- lepsi pro moduly
 	private Map<Object, Object> load(MessagesFile loader, String folder, String format) {
 		try {
 			return loader.getMessages(folder + "/" + format);
+		} catch (FileNotFoundException e) {
+			logger.error("File not found: " + e.getMessage() + " | Loader=" + loader.getClass() + ", Folder=" + folder + ", Format=" + format);
+			return new HashMap<>();
 		} catch (Exception e) {
 			logger.error("Cannot load translation file. Loader=" + loader.getClass() + ", Folder=" + folder + ", Format=" + format, e);
 			return new HashMap<>();

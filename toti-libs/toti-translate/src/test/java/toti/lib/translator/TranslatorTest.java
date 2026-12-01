@@ -32,7 +32,7 @@ public class TranslatorTest {
 		folders.add("translator");
 
 		Translator t = new Translator(folders, mock(Logger.class));
-		assertEquals(expected, t.getDataset(namespace, lang));
+		assertEquals(expected, t._getDataset(namespace, lang));
 	}
 
 	public static Object[] dataGetDataset() {
@@ -95,11 +95,11 @@ public class TranslatorTest {
 		vals.put("a.b.c", 123);
 
 		Translator t = spy(new Translator(null, mock(Logger.class)));
-		doReturn(vals).when(t).getDataset(anyString(), anyString());
+		doReturn(vals).when(t)._getDataset(anyString(), anyString());
 
 		assertEquals("123", t.translate("common", "lang", "a.b.c", new HashMap<>()));
 
-		verify(t, times(1)).getDataset("common", "lang");
+		verify(t, times(1))._getDataset("common", "lang");
 		verify(t, times(1)).translate("common", "lang", "a.b.c", new HashMap<>(), vals);
 		verify(t, times(1)).replaceVariables("123", new HashMap<>());
 
