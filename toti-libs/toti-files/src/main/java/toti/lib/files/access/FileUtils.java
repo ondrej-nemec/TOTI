@@ -34,21 +34,9 @@ public class FileUtils {
 	 * @throws IOException
 	 */
 	public static InputStream createInputStream(String path) throws IOException {
-		return createInputStream(path, null);
-	}
-
-	public static InputStream createInputStream(String path, Class<?> clazz) throws IOException {
 		path = path.replace("\\", "/");
 		if (path.startsWith("/")) {
 			path = path.substring(1);
-		}
-		if (clazz != null) {
-			try {
-				InputStream is = clazz.getResourceAsStream("/" + path);
-				if (is != null) {
-					return is;
-				}
-			} catch (Exception e) { /* ignored */ }
 		}
 		try {
 			InputStream is = Thread.currentThread().getContextClassLoader().getResourceAsStream(path);
@@ -60,6 +48,25 @@ public class FileUtils {
 			InputStream is = new FileInputStream(path);
 			return is;
 		} catch (FileNotFoundException e) { /* ignored */ }
+		try {
+			String clazzName = null;
+			for (StackTraceElement el : Thread.currentThread().getStackTrace()) {
+				if (el.getClassName().equals(Thread.class.getName())) {
+					// ignore
+				} else if (el.getClassName().startsWith("toti.")) {
+					// ignore
+				} else {
+					clazzName = el.getClassName();
+					break;
+				}
+			}
+			if (clazzName != null) {
+				InputStream is = Class.forName(clazzName).getResourceAsStream("/" + path);
+				if (is != null) {
+					return is;
+				}
+			}
+		} catch (Exception e) { /* ignored */ }
 		throw new FileNotFoundException(path);
 	}
 	
